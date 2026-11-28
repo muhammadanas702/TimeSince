@@ -121,6 +121,16 @@ data class TimetableCfg(
 }
 
 /**
+ * The Assignment Deadlines widget: the typed [text] (one assignment per line, with its date) and the [done] ones,
+ * each remembered by [DeadlineMath.key].
+ */
+data class DeadlineCfg(
+    val look: Look = Themes.look("Lavender"),
+    val text: String = "",
+    val done: Set<String> = emptySet()
+)
+
+/**
  * The Focus Timer settings: how long a focus session and a short break last (in minutes), and how the end of
  * a session is announced ([alert] is one of the EventAlerts modes). The long break is always [FocusMath.LONG_BREAK_MIN].
  */
@@ -398,6 +408,35 @@ object ExtraStore {
         for (i in 0 until 7) e.putString("tt_d${i + 1}_$id", cfg.days.getOrElse(i) { "" }.take(TimetableCfg.MAX_TEXT))
         e.remove("removed_$id")
         e.apply()
+    }
+
+    fun readDeadlines(c: Context, id: Int): DeadlineCfg {
+        val p = prefs(c)
+        val raw = p.getString("dl_done_$id", "") ?: ""
+        return DeadlineCfg(
+            look = readLook(p, "dl", id, DeadlineCfg().look),
+            text = p.getString("dl_text_$id", "") ?: "",
+            done = raw.split("\n").filter { it.isNotEmpty() }.toSet()
+        )
+    }
+
+    /** Saving forgets the ticks of deadlines that are no longer in the text. */
+    fun writeDeadlines(c: Context, id: Int, cfg: DeadlineCfg) {
+        val text = cfg.text.take(DeadlineMath.MAX_TEXT)
+        val keys = DeadlineMath.parse(text, LocalDate.now()).items.map { DeadlineMath.key(it) }.toSet()
+        val e = prefs(c).edit()
+        writeLook(e, "dl", id, cfg.look)
+        e.putString("dl_text_$id", text)
+        e.putString("dl_done_$id", cfg.done.filter { it in keys }.joinToString("\n"))
+        e.remove("removed_$id")
+        e.apply()
+    }
+
+    /** One tap in the widget: this deadline is done, or not done any more. */
+    fun toggleDeadline(c: Context, id: Int, key: String) {
+        val done = readDeadlines(c, id).done.toMutableSet()
+        if (!done.remove(key)) done.add(key)
+        prefs(c).edit().putString("dl_done_$id", done.joinToString("\n")).apply()
     }
 
     fun readFocus(c: Context, id: Int): FocusCfg {

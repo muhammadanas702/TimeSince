@@ -44,4 +44,6 @@
     <string name="widget_description_timetable">Today\'s classes with their times. The class that is on now is highlighted, and tomorrow shows when today is over.</string>
     <string name="widget_label_focus">Focus Timer</string>
     <string name="widget_description_focus">A Pomodoro timer: start, pause and reset right on the home screen. A focus session, then a short break, with an alert (notification or ringtone) when each one ends, and a count of today\'s sessions.</string>
+    <string name="widget_label_deadlines">Assignment Deadlines</string>
+    <string name="widget_description_deadlines">Your assignments with how many days are left, soonest first. Tap one on the home screen to tick it off, and late ones turn red.</string>
 </resources>

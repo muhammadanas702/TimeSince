@@ -100,7 +100,12 @@ class MainActivity : Activity() {
             "Focus Timer",
             "A Pomodoro timer for the home screen: start, pause, reset and skip. Alerts you when a focus session or a break ends, and counts today's sessions.",
             FocusWidget::class.java, FocusConfigActivity::class.java
-        ) { id -> describeFocus(id) }
+        ) { id -> describeFocus(id) },
+        WidgetKind(
+            "Assignment Deadlines",
+            "Your assignments with the days left, soonest first. Tap one to tick it off; late ones turn red.",
+            DeadlineWidget::class.java, DeadlineConfigActivity::class.java
+        ) { id -> describeDeadlines(id) }
     )
 
     private lateinit var previewHost: FrameLayout
@@ -468,6 +473,11 @@ class MainActivity : Activity() {
     private fun describeAttendance(id: Int): ListInfo {
         val cfg = ExtraStore.readAttendance(this, id)
         return ListInfo("Attendance Tracker", AttendanceWidget.summary(cfg), cfg.look.accent)
+    }
+
+    private fun describeDeadlines(id: Int): ListInfo {
+        val cfg = ExtraStore.readDeadlines(this, id)
+        return ListInfo("Assignment Deadlines", DeadlineWidget.summary(cfg), cfg.look.accent)
     }
 
     private fun describeFocus(id: Int): ListInfo {
