@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The empty ring of the Exam Countdown (always a full circle). White, so the widget can tint it. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:innerRadiusRatio="2.5"
+    android:shape="ring"
+    android:thicknessRatio="10"
+    android:useLevel="false">
+    <solid android:color="#FFFFFFFF" />
+</shape>

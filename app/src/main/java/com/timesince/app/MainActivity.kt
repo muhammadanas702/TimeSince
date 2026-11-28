@@ -105,7 +105,12 @@ class MainActivity : Activity() {
             "Assignment Deadlines",
             "Your assignments with the days left, soonest first. Tap one to tick it off; late ones turn red.",
             DeadlineWidget::class.java, DeadlineConfigActivity::class.java
-        ) { id -> describeDeadlines(id) }
+        ) { id -> describeDeadlines(id) },
+        WidgetKind(
+            "Exam Countdown",
+            "A soft ring that fills as your exam comes closer, with the days left in the middle.",
+            ExamWidget::class.java, ExamConfigActivity::class.java
+        ) { id -> describeExam(id) }
     )
 
     private lateinit var previewHost: FrameLayout
@@ -473,6 +478,11 @@ class MainActivity : Activity() {
     private fun describeAttendance(id: Int): ListInfo {
         val cfg = ExtraStore.readAttendance(this, id)
         return ListInfo("Attendance Tracker", AttendanceWidget.summary(cfg), cfg.look.accent)
+    }
+
+    private fun describeExam(id: Int): ListInfo {
+        val cfg = ExtraStore.readExam(this, id)
+        return ListInfo("Exam Countdown", ExamWidget.summary(cfg), cfg.look.accent)
     }
 
     private fun describeDeadlines(id: Int): ListInfo {

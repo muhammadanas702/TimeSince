@@ -46,4 +46,6 @@
     <string name="widget_description_focus">A Pomodoro timer: start, pause and reset right on the home screen. A focus session, then a short break, with an alert (notification or ringtone) when each one ends, and a count of today\'s sessions.</string>
     <string name="widget_label_deadlines">Assignment Deadlines</string>
     <string name="widget_description_deadlines">Your assignments with how many days are left, soonest first. Tap one on the home screen to tick it off, and late ones turn red.</string>
+    <string name="widget_label_exam">Exam Countdown</string>
+    <string name="widget_description_exam">A soft ring that fills as your exam comes closer, with the days left in the middle. Name the exam, pick its date and the day you started studying.</string>
 </resources>

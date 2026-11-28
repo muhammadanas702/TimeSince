@@ -131,6 +131,17 @@ data class DeadlineCfg(
 )
 
 /**
+ * The Exam Countdown ring: the exam's [name] and day, and the day the ring starts from (both epoch days; 0 = not set
+ * yet). The ring fills from [startDay] to [examDay].
+ */
+data class ExamCfg(
+    val look: Look = Themes.look("Ocean"),
+    val name: String = "",
+    val examDay: Long = 0L,
+    val startDay: Long = 0L
+)
+
+/**
  * The Focus Timer settings: how long a focus session and a short break last (in minutes), and how the end of
  * a session is announced ([alert] is one of the EventAlerts modes). The long break is always [FocusMath.LONG_BREAK_MIN].
  */
@@ -437,6 +448,26 @@ object ExtraStore {
         val done = readDeadlines(c, id).done.toMutableSet()
         if (!done.remove(key)) done.add(key)
         prefs(c).edit().putString("dl_done_$id", done.joinToString("\n")).apply()
+    }
+
+    fun readExam(c: Context, id: Int): ExamCfg {
+        val p = prefs(c)
+        return ExamCfg(
+            look = readLook(p, "exam", id, ExamCfg().look),
+            name = p.getString("exam_name_$id", "") ?: "",
+            examDay = p.getLong("exam_day_$id", 0L),
+            startDay = p.getLong("exam_start_$id", 0L)
+        )
+    }
+
+    fun writeExam(c: Context, id: Int, cfg: ExamCfg) {
+        val e = prefs(c).edit()
+        writeLook(e, "exam", id, cfg.look)
+        e.putString("exam_name_$id", cfg.name.replace('\n', ' ').trim())
+        e.putLong("exam_day_$id", cfg.examDay)
+        e.putLong("exam_start_$id", cfg.startDay)
+        e.remove("removed_$id")
+        e.apply()
     }
 
     fun readFocus(c: Context, id: Int): FocusCfg {
