@@ -95,7 +95,12 @@ class MainActivity : Activity() {
             "Class Timetable",
             "Today's classes with their times. The class on now is highlighted, and tomorrow shows when today is over.",
             TimetableWidget::class.java, TimetableConfigActivity::class.java
-        ) { id -> describeTimetable(id) }
+        ) { id -> describeTimetable(id) },
+        WidgetKind(
+            "Focus Timer",
+            "A Pomodoro timer for the home screen: start, pause, reset and skip. Alerts you when a focus session or a break ends, and counts today's sessions.",
+            FocusWidget::class.java, FocusConfigActivity::class.java
+        ) { id -> describeFocus(id) }
     )
 
     private lateinit var previewHost: FrameLayout
@@ -389,6 +394,7 @@ class MainActivity : Activity() {
     /** Erases the settings and alerts of one widget and turns it into the "Deleted" tile. */
     private fun deleteWidget(kind: WidgetKind, id: Int) {
         Store.remove(this, id)
+        FocusWidget.cancelAlarm(this, id) // a running Focus Timer must not ring any more
         ExtraStore.remove(this, id)
         ExtraStore.setRemoved(this, id, true)
         AppWidgetManager.getInstance(this).updateAppWidget(id, RemovedWidget.build(this, id, kind.config))
@@ -462,6 +468,11 @@ class MainActivity : Activity() {
     private fun describeAttendance(id: Int): ListInfo {
         val cfg = ExtraStore.readAttendance(this, id)
         return ListInfo("Attendance Tracker", AttendanceWidget.summary(cfg), cfg.look.accent)
+    }
+
+    private fun describeFocus(id: Int): ListInfo {
+        val cfg = ExtraStore.readFocus(this, id)
+        return ListInfo("Focus Timer", FocusWidget.summary(cfg, ExtraStore.readFocusState(this, id)), cfg.look.accent)
     }
 
     private fun describeTimetable(id: Int): ListInfo {

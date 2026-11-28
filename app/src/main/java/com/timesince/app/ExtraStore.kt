@@ -120,6 +120,32 @@ data class TimetableCfg(
     }
 }
 
+/**
+ * The Focus Timer settings: how long a focus session and a short break last (in minutes), and how the end of
+ * a session is announced ([alert] is one of the EventAlerts modes). The long break is always [FocusMath.LONG_BREAK_MIN].
+ */
+data class FocusCfg(
+    val look: Look = Look(),
+    val focusMin: Int = 25,
+    val breakMin: Int = 5,
+    val alert: Int = EventAlerts.MODE_NOTIFY
+)
+
+/**
+ * Where a Focus Timer is: a focus session or a break ([onBreak], and [longBreak] for the long one), and
+ * [phase] (idle, running or paused). While running, [endMs] is the clock time it runs out; while paused,
+ * [leftMs] is what was left. [done] sessions were finished on the day [doneDay] (an epoch day).
+ */
+data class FocusState(
+    val onBreak: Boolean = false,
+    val longBreak: Boolean = false,
+    val phase: Int = FocusMath.IDLE,
+    val endMs: Long = 0L,
+    val leftMs: Long = 0L,
+    val done: Int = 0,
+    val doneDay: Long = 0L
+)
+
 /** [offset] is the month being shown, counted from the current month (0 = this month). */
 data class CalendarCfg(
     val look: Look = Look(),
@@ -372,6 +398,53 @@ object ExtraStore {
         for (i in 0 until 7) e.putString("tt_d${i + 1}_$id", cfg.days.getOrElse(i) { "" }.take(TimetableCfg.MAX_TEXT))
         e.remove("removed_$id")
         e.apply()
+    }
+
+    fun readFocus(c: Context, id: Int): FocusCfg {
+        val p = prefs(c)
+        val base = FocusCfg()
+        return FocusCfg(
+            look = readLook(p, "focus", id, base.look),
+            focusMin = p.getInt("focus_min_$id", base.focusMin).coerceIn(1, 180),
+            breakMin = p.getInt("focus_brk_$id", base.breakMin).coerceIn(1, 60),
+            alert = p.getInt("focus_alert_$id", base.alert).coerceIn(0, 2)
+        )
+    }
+
+    /** Saves the settings only. The timer itself ([writeFocusState]) is left running. */
+    fun writeFocus(c: Context, id: Int, cfg: FocusCfg) {
+        val e = prefs(c).edit()
+        writeLook(e, "focus", id, cfg.look)
+        e.putInt("focus_min_$id", cfg.focusMin)
+        e.putInt("focus_brk_$id", cfg.breakMin)
+        e.putInt("focus_alert_$id", cfg.alert)
+        e.remove("removed_$id")
+        e.apply()
+    }
+
+    fun readFocusState(c: Context, id: Int): FocusState {
+        val p = prefs(c)
+        return FocusState(
+            onBreak = p.getBoolean("focus_break_$id", false),
+            longBreak = p.getBoolean("focus_long_$id", false),
+            phase = p.getInt("focus_phase_$id", FocusMath.IDLE).coerceIn(FocusMath.IDLE, FocusMath.PAUSED),
+            endMs = p.getLong("focus_end_$id", 0L),
+            leftMs = p.getLong("focus_left_$id", 0L),
+            done = p.getInt("focus_done_$id", 0).coerceAtLeast(0),
+            doneDay = p.getLong("focus_day_$id", 0L)
+        )
+    }
+
+    fun writeFocusState(c: Context, id: Int, s: FocusState) {
+        prefs(c).edit()
+            .putBoolean("focus_break_$id", s.onBreak)
+            .putBoolean("focus_long_$id", s.longBreak)
+            .putInt("focus_phase_$id", s.phase)
+            .putLong("focus_end_$id", s.endMs)
+            .putLong("focus_left_$id", s.leftMs)
+            .putInt("focus_done_$id", s.done)
+            .putLong("focus_day_$id", s.doneDay)
+            .apply()
     }
 
     fun readWorld(c: Context, id: Int): WorldCfg {

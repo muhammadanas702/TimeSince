@@ -282,15 +282,15 @@ object EventAlerts {
 
     private fun createChannels(nm: NotificationManager) {
         val normal = NotificationChannel(
-            CHANNEL_NOTIFY, "Event alerts", NotificationManager.IMPORTANCE_HIGH
+            CHANNEL_NOTIFY, "Alerts", NotificationManager.IMPORTANCE_HIGH
         )
-        normal.description = "Tells you when an Event Countdown reaches its date."
+        normal.description = "Tells you when an event, a countdown or a focus session reaches its time."
         nm.createNotificationChannel(normal)
 
         val ring = NotificationChannel(
-            CHANNEL_RINGTONE, "Event alerts with ringtone", NotificationManager.IMPORTANCE_HIGH
+            CHANNEL_RINGTONE, "Alerts with ringtone", NotificationManager.IMPORTANCE_HIGH
         )
-        ring.description = "Rings with your phone's ringtone when an Event Countdown reaches its date."
+        ring.description = "Rings with your phone's ringtone when an event, a countdown or a focus session reaches its time."
         val attributes = AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)

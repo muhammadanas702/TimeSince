@@ -42,4 +42,6 @@
     <string name="widget_description_attendance">Your attendance for every subject, with a tick and a cross to mark each class, and a hint for how many classes you can still miss.</string>
     <string name="widget_label_timetable">Class Timetable</string>
     <string name="widget_description_timetable">Today\'s classes with their times. The class that is on now is highlighted, and tomorrow shows when today is over.</string>
+    <string name="widget_label_focus">Focus Timer</string>
+    <string name="widget_description_focus">A Pomodoro timer: start, pause and reset right on the home screen. A focus session, then a short break, with an alert (notification or ringtone) when each one ends, and a count of today\'s sessions.</string>
 </resources>
