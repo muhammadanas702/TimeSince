@@ -12,7 +12,6 @@ import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.Button
-import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.ScrollView
@@ -29,8 +28,9 @@ import java.util.Locale
  */
 class MainActivity : Activity() {
 
-    /** One kind of widget: how to add it, which screen edits it, and how to describe a placed one. */
+    /** One kind of widget: how it is grouped, how to add it, which screen edits it, and how to describe a placed one. */
     private class WidgetKind(
+        val category: String,
         val title: String,
         val blurb: String,
         val receiver: Class<*>,
@@ -40,85 +40,92 @@ class MainActivity : Activity() {
 
     private class ListInfo(val title: String, val sub: String, val color: Int)
 
+    /** A widget on the home screen, with what to show for it in the list. */
+    private class PlacedWidget(val kind: WidgetKind, val id: Int, val info: ListInfo)
+
+    /** The groups of the "Add a widget" section, in the order they are shown. */
+    private val categories = listOf(CAT_TIME, CAT_STUDENT, CAT_DAILY)
+
     private val kinds: List<WidgetKind> = listOf(
         WidgetKind(
-            "Time Since",
+            CAT_TIME, "Time Since",
             "Years, months, days and a live clock since or until a date.",
             TimeSinceWidget::class.java, ConfigActivity::class.java
         ) { id -> describeSince(id) },
         WidgetKind(
-            "Clock and Date",
+            CAT_TIME, "Clock and Date",
             "A big live clock with today's date.",
             ClockWidget::class.java, ClockConfigActivity::class.java
         ) { id -> describeClock(id) },
         WidgetKind(
-            "World Clock",
-            "Your time in a bright pill, plus 1 to 6 cities. Search any city or country.",
+            CAT_TIME, "World Clock",
+            "Your time plus 1 to 6 cities. Search any city or country.",
             WorldClockWidget::class.java, WorldClockConfigActivity::class.java
         ) { id -> describeWorld(id) },
         WidgetKind(
-            "Event Countdown",
-            "As many events as you like, with the days left and arrows to flip pages. Name the widget; birthdays can repeat, and an event can alert you at the time or 1 hour, 1 day or more before.",
-            EventsWidget::class.java, EventsConfigActivity::class.java
-        ) { id -> describeEvents(id) },
-        WidgetKind(
-            "Month Calendar",
-            "A month at a glance with today circled and arrows for other months.",
+            CAT_TIME, "Month Calendar",
+            "A month at a glance, today circled, arrows for other months.",
             CalendarWidget::class.java, CalendarConfigActivity::class.java
         ) { id -> describeCalendar(id) },
         WidgetKind(
-            "Day Progress",
-            "Soft bars for how far through today, the week, the month and the year you are.",
-            DayProgressWidget::class.java, DayProgressConfigActivity::class.java
-        ) { id -> describeProgress(id) },
+            CAT_TIME, "Event Countdown",
+            "Many events with the days left. Name it, repeat birthdays, get alerts.",
+            EventsWidget::class.java, EventsConfigActivity::class.java
+        ) { id -> describeEvents(id) },
         WidgetKind(
-            "Sticky Note",
-            "A pastel note, or a checklist you tick right on the home screen.",
-            NoteWidget::class.java, NoteConfigActivity::class.java
-        ) { id -> describeNote(id) },
-        WidgetKind(
-            "Habit Streak",
-            "One habit, one big circle to tick every day, your streak and the last seven days.",
-            HabitWidget::class.java, HabitConfigActivity::class.java
-        ) { id -> describeHabit(id) },
-        WidgetKind(
-            "Quote of the Day",
-            "A short, soft quote that is new every day. Built-in, or write your own.",
-            QuoteWidget::class.java, QuoteConfigActivity::class.java
-        ) { id -> describeQuote(id) },
-        WidgetKind(
-            "Attendance Tracker",
-            "Your attendance for every subject. Tap a tick or a cross for each class, and see how many you can still miss.",
-            AttendanceWidget::class.java, AttendanceConfigActivity::class.java
-        ) { id -> describeAttendance(id) },
-        WidgetKind(
-            "Class Timetable",
-            "Today's classes with their times. The class on now is highlighted, and tomorrow shows when today is over.",
+            CAT_STUDENT, "Class Timetable",
+            "Today's classes with their times. The class on now is highlighted.",
             TimetableWidget::class.java, TimetableConfigActivity::class.java
         ) { id -> describeTimetable(id) },
         WidgetKind(
-            "Focus Timer",
-            "A Pomodoro timer for the home screen: start, pause, reset and skip. Alerts you when a focus session or a break ends, and counts today's sessions.",
-            FocusWidget::class.java, FocusConfigActivity::class.java
-        ) { id -> describeFocus(id) },
+            CAT_STUDENT, "Attendance Tracker",
+            "Tap a tick or a cross per class and see how many you can still miss.",
+            AttendanceWidget::class.java, AttendanceConfigActivity::class.java
+        ) { id -> describeAttendance(id) },
         WidgetKind(
-            "Assignment Deadlines",
-            "Your assignments with the days left, soonest first. Tap one to tick it off; late ones turn red.",
+            CAT_STUDENT, "Assignment Deadlines",
+            "Assignments with the days left, soonest first. Tap one to tick it off.",
             DeadlineWidget::class.java, DeadlineConfigActivity::class.java
         ) { id -> describeDeadlines(id) },
         WidgetKind(
-            "Exam Countdown",
-            "A soft ring that fills as your exam comes closer, with the days left in the middle.",
+            CAT_STUDENT, "Exam Countdown",
+            "A soft ring that fills as your exam comes closer.",
             ExamWidget::class.java, ExamConfigActivity::class.java
-        ) { id -> describeExam(id) }
+        ) { id -> describeExam(id) },
+        WidgetKind(
+            CAT_STUDENT, "Focus Timer",
+            "A Pomodoro timer: start, pause, skip, and an alert when it ends.",
+            FocusWidget::class.java, FocusConfigActivity::class.java
+        ) { id -> describeFocus(id) },
+        WidgetKind(
+            CAT_DAILY, "Day Progress",
+            "Soft bars for how far through today, the week, the month and the year.",
+            DayProgressWidget::class.java, DayProgressConfigActivity::class.java
+        ) { id -> describeProgress(id) },
+        WidgetKind(
+            CAT_DAILY, "Habit Streak",
+            "One habit, one tap a day, your streak and the last seven days.",
+            HabitWidget::class.java, HabitConfigActivity::class.java
+        ) { id -> describeHabit(id) },
+        WidgetKind(
+            CAT_DAILY, "Sticky Note",
+            "A pastel note, or a checklist you tick on the home screen.",
+            NoteWidget::class.java, NoteConfigActivity::class.java
+        ) { id -> describeNote(id) },
+        WidgetKind(
+            CAT_DAILY, "Quote of the Day",
+            "A short, soft quote that is new every day. Built-in or your own.",
+            QuoteWidget::class.java, QuoteConfigActivity::class.java
+        ) { id -> describeQuote(id) }
     )
 
-    private lateinit var previewHost: FrameLayout
     private lateinit var list: LinearLayout
     private lateinit var empty: TextView
+    private lateinit var summary: TextView
+    private lateinit var widgetsLabel: TextView
 
-    private var previewView: View? = null
-    private var previewStyle = -1
+    /** What the list on screen was built from; when it is the same again, the list is left alone. */
+    private var listSignature = ""
 
     // In-app update
     private lateinit var updateCard: View
@@ -142,9 +149,10 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        previewHost = findViewById(R.id.preview_host)
         list = findViewById(R.id.list_widgets)
         empty = findViewById(R.id.tv_empty)
+        summary = findViewById(R.id.tv_summary)
+        widgetsLabel = findViewById(R.id.tv_widgets_label)
 
         buildAddButtons()
         setupUpdates()
@@ -160,7 +168,7 @@ class MainActivity : Activity() {
         super.onPause()
     }
 
-    /** One row with an Add button per kind of widget. Not every launcher can pin widgets. */
+    /** The "Add a widget" section: a heading per group, and one row with an Add button per kind of widget. */
     private fun buildAddButtons() {
         val pinList = findViewById<LinearLayout>(R.id.pin_list)
         val hint = findViewById<TextView>(R.id.tv_pin_hint)
@@ -171,19 +179,23 @@ class MainActivity : Activity() {
             return
         }
         val inflater = LayoutInflater.from(this)
-        for (kind in kinds) {
-            val row = inflater.inflate(R.layout.item_add_widget, pinList, false)
-            row.findViewById<TextView>(R.id.ad_title).text = kind.title
-            row.findViewById<TextView>(R.id.ad_blurb).text = kind.blurb
-            row.findViewById<Button>(R.id.ad_button).setOnClickListener {
-                manager.requestPinAppWidget(ComponentName(this, kind.receiver), null, null)
+        for (category in categories) {
+            val heading = inflater.inflate(R.layout.item_category, pinList, false) as TextView
+            heading.text = category
+            pinList.addView(heading)
+            for (kind in kinds.filter { it.category == category }) {
+                val row = inflater.inflate(R.layout.item_add_widget, pinList, false)
+                row.findViewById<TextView>(R.id.ad_title).text = kind.title
+                row.findViewById<TextView>(R.id.ad_blurb).text = kind.blurb
+                row.findViewById<Button>(R.id.ad_button).setOnClickListener {
+                    manager.requestPinAppWidget(ComponentName(this, kind.receiver), null, null)
+                }
+                pinList.addView(row)
             }
-            pinList.addView(row)
         }
     }
 
     private fun refresh() {
-        renderPreview()
         renderList()
     }
 
@@ -330,62 +342,64 @@ class MainActivity : Activity() {
         upButton.text = "Downloading... $percent%"
     }
 
-    /** Shows the most recently saved Time Since look, or the example date before anything has been saved. */
-    private fun renderPreview() {
-        val cfg = Store.read(this, Store.PREVIEW_ID) ?: Store.EXAMPLE
-        val (views, _) = TimeSinceWidget.build(this, Store.PREVIEW_ID, cfg, true)
-        val existing = previewView
-        if (existing == null || previewStyle != cfg.style) {
-            previewHost.removeAllViews()
-            val v = views.apply(this, previewHost)
-            previewHost.addView(v)
-            previewView = v
-            previewStyle = cfg.style
-            val lp = previewHost.layoutParams
-            lp.height = dp(Styles.previewHeightDp(cfg.style))
-            previewHost.layoutParams = lp
-        } else {
-            views.reapply(this, existing)
-        }
-    }
-
     /** Every widget on the home screen, of every kind, with Edit and Delete. Tapping a row also opens its settings. */
     private fun renderList() {
         val manager = AppWidgetManager.getInstance(this)
-        list.removeAllViews()
 
-        val inflater = LayoutInflater.from(this)
-        var count = 0
+        // First collect what every placed widget says about itself.
+        val items = ArrayList<PlacedWidget>()
         for (kind in kinds) {
-            val ids = manager.getAppWidgetIds(ComponentName(this, kind.receiver))
-            for (id in ids) {
+            for (id in manager.getAppWidgetIds(ComponentName(this, kind.receiver))) {
                 // A widget deleted here stays on the home screen as a tile until the user removes it.
                 if (ExtraStore.isRemoved(this, id)) continue
-                count++
-                val info = kind.describe(id)
-                val row = inflater.inflate(R.layout.item_widget, list, false)
-
-                row.findViewById<TextView>(R.id.it_title).text = info.title
-                row.findViewById<TextView>(R.id.it_sub).text = info.sub
-
-                val dot = GradientDrawable()
-                dot.shape = GradientDrawable.OVAL
-                dot.setColor(info.color)
-                row.findViewById<View>(R.id.it_dot).background = dot
-
-                val edit = View.OnClickListener {
-                    startActivity(
-                        Intent(this, kind.config)
-                            .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
-                    )
+                // One widget with unreadable settings must not take the whole screen down.
+                val info = try {
+                    kind.describe(id)
+                } catch (e: Exception) {
+                    ListInfo(kind.title, "Tap to open its settings.", getColor(R.color.accent))
                 }
-                row.setOnClickListener(edit)
-                row.findViewById<Button>(R.id.it_edit).setOnClickListener(edit)
-                row.findViewById<Button>(R.id.it_delete).setOnClickListener { confirmDelete(kind, id, info.title) }
-                list.addView(row)
+                items.add(PlacedWidget(kind, id, info))
             }
         }
+        val count = items.size
         empty.visibility = if (count == 0) View.VISIBLE else View.GONE
+        widgetsLabel.text = if (count == 0) "Your widgets" else "Your widgets \u00B7 $count"
+        summary.text = kinds.size.toString() + " kinds of widgets \u00B7 " +
+            (if (count == 0) "none on your home screen yet" else "$count on your home screen")
+
+        // The list is rebuilt only when something in it changed, so it does not flicker or lose a tap every 30 seconds.
+        val signature = items.joinToString("\n") { it.kind.title + "|" + it.id + "|" + it.info.title + "|" + it.info.sub + "|" + it.info.color }
+        if (signature == listSignature) return
+        listSignature = signature
+
+        list.removeAllViews()
+        val inflater = LayoutInflater.from(this)
+        for (item in items) {
+            val kind = item.kind
+            val id = item.id
+            val info = item.info
+            val row = inflater.inflate(R.layout.item_widget, list, false)
+
+            row.findViewById<TextView>(R.id.it_kind).text = kind.title.uppercase(Locale.ENGLISH)
+            row.findViewById<TextView>(R.id.it_title).text = info.title
+            row.findViewById<TextView>(R.id.it_sub).text = info.sub
+
+            val dot = GradientDrawable()
+            dot.shape = GradientDrawable.OVAL
+            dot.setColor(info.color)
+            row.findViewById<View>(R.id.it_dot).background = dot
+
+            val edit = View.OnClickListener {
+                startActivity(
+                    Intent(this, kind.config)
+                        .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
+                )
+            }
+            row.setOnClickListener(edit)
+            row.findViewById<Button>(R.id.it_edit).setOnClickListener(edit)
+            row.findViewById<Button>(R.id.it_delete).setOnClickListener { confirmDelete(kind, id, info.title) }
+            list.addView(row)
+        }
     }
 
     private fun confirmDelete(kind: WidgetKind, id: Int, name: String) {
@@ -507,6 +521,10 @@ class MainActivity : Activity() {
     }
 
     companion object {
+        private const val CAT_TIME = "Time and date"
+        private const val CAT_STUDENT = "Student"
+        private const val CAT_DAILY = "Daily life"
+
         private val DATE_FMT = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH)
         private const val ONE_HOUR_MS = 60L * 60L * 1000L
 

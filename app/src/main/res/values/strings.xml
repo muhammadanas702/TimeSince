@@ -17,7 +17,11 @@
     <string name="unit_min_sec">Min : Sec</string>
 
     <string name="help_title">Add a widget to your home screen</string>
-    <string name="help_steps">1. Tap Add next to the widget you want, or long-press an empty spot on your home screen and choose Widgets.\n2. Place it. The five widgets are Time Since, Clock and Date, World Clock, Event Countdown and Month Calendar.\n3. Choose its settings, colors and transparency, then tap Save widget.\n4. Add as many as you like. Each one keeps its own settings, and tapping a widget on your home screen opens them again.</string>
+    <string name="help_steps">1. Tap Add next to the widget you want, or long-press an empty spot on your home screen and choose Widgets.
+2. Place it, then choose its settings, colors and transparency and tap Save widget.
+3. Add as many as you like. Each one keeps its own settings.
+4. Tap a widget on your home screen to change it. Habit, notes, attendance, deadlines and the focus timer also have buttons you can tap right there.
+5. Everything is listed under Your widgets above, with Edit and Delete.</string>
     <string name="pin_widget">Add widget to home screen</string>
 
     <string name="widget_label_since">Time Since</string>

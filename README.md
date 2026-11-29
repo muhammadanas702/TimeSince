@@ -36,6 +36,17 @@ The app adds five widgets to the launcher's widget list. The app's home screen h
 
 The clock widgets use `TextClock`, which the launcher keeps ticking by itself, so they need no alarms or background work. The Event Countdown only changes at midnight, so it uses one alarm shortly after midnight (and also redraws on boot and when the date or time zone changes). Event alerts use one more alarm, set for the next alert (or the next change of the countdown text) of all your Event widgets; when it fires the app sends what is due, redraws the widgets and sets the alarm for the one after. On some phones (for example with aggressive battery managers) you must also allow the app to auto-start or run in the background, or Android may drop the alarm.
 
+## New in version 3.12
+
+A tidier home screen of the app:
+
+- The long list of **Add** buttons is now in three groups: *Time and date*, *Student* and *Daily life*, each with a heading, and every description is short enough to be read in full (before, the longer ones were cut off).
+- **Your widgets** comes first and counts how many you have (`Your widgets · 6`). Each row now also says what kind of widget it is (a small `EVENT COUNTDOWN` line above the name you gave it), so widgets with your own names are easy to tell apart.
+- The header says how many kinds of widgets there are and how many are on your home screen.
+- The old preview of the last saved Time Since look at the top is gone: it only showed one widget type and used up the best part of the screen. The Time Since settings still have their own live preview.
+- The list is only redrawn when something in it changed (it used to be rebuilt every 30 seconds, which could make it flicker or swallow a tap), and one widget with unreadable settings can no longer stop the whole screen from opening.
+- The help text is up to date (it still said "the five widgets").
+
 ## New in version 3.11
 
 - **Exam Countdown** (see the list above): a ring widget with a live preview in its settings, the color themes (it starts in Ocean) and an entry in the app's *Your widgets* list with Edit and Delete.
